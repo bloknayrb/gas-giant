@@ -206,6 +206,7 @@ On macOS `gl` runs on Metal instead (`gl/metal.py`), translating the same GLSL a
   vorticity within noise floors). Truth pass 2026-07-03 (W8) cleared the known drift list.
 - `docs/formations.md` — the phenomenon catalog and which mechanism implements each.
 - `docs/realism.md`, `docs/sliders.md`, `docs/presets.md`, `docs/blender_addon.md`.
+- `docs/fork-notes.md` — relationship to the original repo, known-failing tests, open items.
 - `docs/roadmap.md` — includes FALSIFIED verdicts and the dead-end record; read before
   proposing sim-architecture work.
 - `docs/superpowers/specs/*verdict*.md`, `*falsified*.md` — milestone (M0–M3) falsification
