@@ -31,7 +31,7 @@ from imgui_bundle import imgui
 from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 
-from gasgiant.app.tooltips import item_tooltip
+from gasgiant.app.tooltips import MOD_KEY, item_tooltip
 from gasgiant.params.model import (
     CAST_LEVER_FIELDS,
     FieldMeta,
@@ -458,7 +458,7 @@ def _draw_bands_template_escape(bands_doc: dict[str, Any]) -> tuple[bool, bool]:
 _CLEAR_TEMPLATE_CONFIRM = (
     "Clear the preset's calibrated band skeleton? The seeded band sliders "
     "take over, and the template values are not kept anywhere -- only Undo "
-    "(Ctrl+Z) brings them back."
+    f"({MOD_KEY}+Z) brings them back."
 )
 
 

@@ -31,7 +31,7 @@ from pydantic import ValidationError
 from gasgiant.app.panels import _TIER_GLYPHS, PanelState, draw_params_panel
 from gasgiant.app.sphere_preview import SpherePreview
 from gasgiant.app.thumbnails import ThumbnailManager
-from gasgiant.app.tooltips import item_tooltip, tooltip
+from gasgiant.app.tooltips import MOD_KEY, item_tooltip, tooltip
 from gasgiant.app.viewport import (
     EquirectViewport,
     drag_is_noop,
@@ -404,7 +404,7 @@ _HELP_GLOSSARY = (
 # B4-6: what Undo covers and what it deliberately does not -- the exclusions
 # were previously undiscoverable ("I pressed Ctrl+Z and nothing came back").
 _HELP_UNDO = (
-    "Undo/redo (Ctrl+Z / Ctrl+Y) covers every committed parameter edit — a "
+    f"Undo/redo ({MOD_KEY}+Z / {MOD_KEY}+Y) covers every committed parameter edit — a "
     "whole slider drag counts as one step — plus preset loads, Randomize, "
     "Reroll, and the export settings in the Export... dialog (resolution, "
     "PNG compression). NOT undoable: Restart dev and the playback controls "
@@ -1603,7 +1603,7 @@ class StudioApp:
             name, _path = user_entry
             if imgui.button(f"Save '{name}'"):
                 self._request_overwrite_active()
-            item_tooltip(f"overwrite user/{name} with the current settings (Ctrl+S)")
+            item_tooltip(f"overwrite user/{name} with the current settings ({MOD_KEY}+S)")
             imgui.same_line()
             if imgui.button("Delete##preset_row"):
                 self._request_delete_active()
@@ -2209,7 +2209,7 @@ class StudioApp:
         # unconditionally None; the literal reads truer to intent).
         self._selected_cast = None
         self._reset_working_copy()  # discrete action wins over pending edit
-        self.toasts.info(f"deleted {kind} storm {idx + 1} (Ctrl+Z to undo)")
+        self.toasts.info(f"deleted {kind} storm {idx + 1} ({MOD_KEY}+Z to undo)")
 
     # -- T13: palette-from-image ------------------------------------------------
 
@@ -2813,7 +2813,7 @@ class StudioApp:
             imgui.text("Glossary:")
             imgui.text_wrapped(_HELP_GLOSSARY)
             imgui.bullet_text(
-                "Ctrl-click any slider to type an exact value (built-in imgui "
+                f"{MOD_KEY}-click any slider to type an exact value (built-in imgui "
                 "behavior -- already works everywhere, nothing to enable)."
             )
             imgui.separator()
@@ -2822,10 +2822,10 @@ class StudioApp:
             imgui.bullet_text("A         toggle Advanced")
             imgui.bullet_text("R         Randomize")
             imgui.bullet_text("F1        toggle this Help window")
-            imgui.bullet_text("Ctrl+Z    Undo")
-            imgui.bullet_text("Ctrl+Y    Redo")
+            imgui.bullet_text(f"{MOD_KEY}+Z    Undo")
+            imgui.bullet_text(f"{MOD_KEY}+Y    Redo")
             imgui.bullet_text(
-                "Ctrl+S    Save preset (overwrites the active user preset "
+                f"{MOD_KEY}+S    Save preset (overwrites the active user preset "
                 "after a confirm; otherwise opens Save As...)"
             )
             imgui.separator()

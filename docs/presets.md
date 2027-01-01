@@ -32,7 +32,7 @@ User presets live in `~/.gasgiant/presets/` (`USER_PRESET_DIR` in
 preset dropdown merged after the factory entries (displayed as
 `user/<name>`, so a user preset can never shadow a same-named factory
 preset). The GUI's *Save As* dialog
-defaults into that directory (created on demand); Ctrl+S overwrites the
+defaults into that directory (created on demand); Ctrl+S (Cmd+S on macOS) overwrites the
 active user preset after a confirm modal, or falls back to Save As when a
 factory/file/unsaved identity is active. Enumeration never opens the files —
 a corrupt preset cannot crash the dropdown; it only fails (with a toast) when

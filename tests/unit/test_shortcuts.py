@@ -17,6 +17,8 @@ asserting.
 
 from __future__ import annotations
 
+import ast
+import inspect
 from collections import deque
 
 import pytest
@@ -238,6 +240,40 @@ def test_ctrl_z_shortcut_calls_undo(imgui_ctx):
     _press_ctrl_key(io, imgui.Key.z, False)
 
     assert calls == [True]
+
+
+def test_cmd_z_calls_undo_under_macos_behaviors(imgui_ctx):
+    """On macOS imgui reports the physical Cmd key as ``io.key_ctrl``; this is
+    why on-screen text must use MOD_KEY rather than a literal "Ctrl"."""
+    io = imgui.get_io()
+    io.config_mac_osx_behaviors = True
+    app = _make_app()
+    calls: list[bool] = []
+    app._undo = lambda: calls.append(True)  # type: ignore[method-assign]
+
+    _frame()
+    chord = (imgui.Key.mod_super, imgui.Key.left_super, imgui.Key.z)
+    for key in chord:
+        io.add_key_event(key, True)
+    _frame(after_new_frame=app._handle_shortcuts)
+    for key in chord:
+        io.add_key_event(key, False)
+
+    assert calls == [True]
+
+
+@pytest.mark.parametrize("module", [main, panels])
+def test_no_on_screen_text_hardcodes_ctrl(module):
+    tree = ast.parse(inspect.getsource(module))
+    docstrings = {
+        id(node.body[0].value) for node in ast.walk(tree)
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef))
+        and node.body and isinstance(node.body[0], ast.Expr)
+    }
+    bad = [(node.lineno, node.value) for node in ast.walk(tree)
+           if isinstance(node, ast.Constant) and isinstance(node.value, str)
+           and id(node) not in docstrings and "Ctrl" in node.value]
+    assert not bad, f"use MOD_KEY instead of a literal Ctrl: {bad}"
 
 
 def test_ctrl_y_shortcut_calls_redo(imgui_ctx):

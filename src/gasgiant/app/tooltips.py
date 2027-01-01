@@ -33,10 +33,16 @@ and ``_fit`` trims as a last resort when even the widest allowed wrap overflows.
 from __future__ import annotations
 
 import logging
+import sys
 
 from imgui_bundle import imgui
 
 log = logging.getLogger(__name__)
+
+# The shortcut modifier as the user's keyboard labels it. imgui swaps Cmd and
+# Ctrl on macOS, so ``io.key_ctrl`` -- what the shortcuts test -- is Cmd there.
+# Use this in any on-screen text that names a shortcut.
+MOD_KEY = "Cmd" if sys.platform == "darwin" else "Ctrl"
 
 # Target line length in font-size units -- the same 35.0 Dear ImGui's own
 # HelpMarker demo uses. Em-relative, NOT a pixel constant, so the tooltip tracks
