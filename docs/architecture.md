@@ -15,8 +15,8 @@ ready-to-render planet.
 params/palette          pydantic parameter tree (validation = UI metadata =
                         invalidation tiers), gradient LUTs
    ↓
-gl                      the ONLY moderngl touchpoint: context (windowed-attach
-                        or headless), shader loader (#include + error
+gl                      the ONLY moderngl/Metal touchpoint: context (windowed-
+                        attach or headless), shader loader (#include + error
                         line-mapping), textures/FBOs/SSBOs
    ↓
 core                    grid topology, texel-center conventions
@@ -579,6 +579,29 @@ post_init; all sim GL work happens in the gui callbacks on the single GL
 thread; any pass that binds an offscreen FBO rebinds the default framebuffer
 before returning (the imgui backend renders into whatever is bound).
 Parameter panels are auto-generated from pydantic field metadata.
+
+## macOS: the Metal backend
+
+macOS caps OpenGL at 4.1 (no compute shaders), so there `GpuContext.ctx` is a
+`MetalContext` (`gl/metal.py`) exposing the same handles as ModernGL; nothing
+above `gl` knows the difference. The GLSL files remain the only shader source:
+`gl/msl.py` translates each flattened kernel to Metal Shading Language at load
+time, and rejects any construct it does not know. Points to remember:
+
+- **The translator covers the GLSL the project uses**, not all of GLSL. A kernel
+  using something new (atomics, `shared`, function-like macros, a new uniform
+  type) needs support added in `msl.py`; `TranslationError` names the line.
+- **In-place diagonal stencils are ordered.** The polar SOR sweep reads
+  same-colour diagonals of the image it writes. Metal dispatches even then odd
+  rows, so vorticity runs on a Mac are byte-reproducible on the same machine.
+- **Work per command buffer is bounded**, because macOS resets the GPU when one
+  buffer runs for seconds.
+- **The GUI window is still composited by macOS's own OpenGL 4.1**:
+  imgui-bundle's macOS wheels include no Metal renderer. Only finished preview
+  images cross over (`Texture.glo`); all simulation and rendering is Metal.
+
+Output matches the GL path visually, not bit for bit, so p05 baselines are not
+comparable across backends.
 
 ## Determinism
 

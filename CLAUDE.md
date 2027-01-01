@@ -112,6 +112,8 @@ params | palette  ->  gl  ->  core  ->  sim  ->  render  ->  jobs  ->  export  -
 
 Lower layers never import higher ones. GUI libraries (imgui_bundle, gasgiant.app) are
 forbidden everywhere below `app`. `gl` is the ONLY moderngl touchpoint.
+On macOS `gl` runs on Metal instead (`gl/metal.py`), translating the same GLSL at load time
+(`gl/msl.py`): new GLSL constructs may need translator support — see docs/architecture.md.
 
 ## Conventions
 

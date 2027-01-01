@@ -41,6 +41,7 @@ def imgui_ctx():
     io.display_size = imgui.ImVec2(800.0, 600.0)
     io.delta_time = 1.0 / 60.0
     io.set_ini_filename(None)  # don't litter the repo root with an imgui.ini
+    io.config_mac_osx_behaviors = False  # macOS swaps Ctrl/Cmd; test the Ctrl chords
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     yield imgui
     imgui.destroy_context(ctx)

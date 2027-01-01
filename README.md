@@ -24,7 +24,8 @@ reference maps with chroma-aware per-latitude metrics: `docs/realism.md`.
 ## Requirements
 
 - Python 3.13+, [uv](https://docs.astral.sh/uv/)
-- A GPU with OpenGL 4.3 (developed on an RTX 3070, Windows 11)
+- Windows/Linux: a GPU with OpenGL 4.3 (developed on an RTX 3070, Windows 11)
+- macOS: Apple silicon and macOS 15+. Runs natively on Metal; no extra setup
 - Blender 4.2+ for the importer (verified on 5.1.2)
 
 ## Quick start

@@ -16,6 +16,7 @@ from pathlib import Path
 LOG_FORMAT = "%(asctime)s %(levelname)-7s %(name)s: %(message)s"
 
 _NVIDIA_ERROR_RE = re.compile(r"^(?P<file>\d+)\((?P<line>\d+)\)\s*:", re.MULTILINE)
+_METAL_ERROR_RE = re.compile(r"^program_source:(?P<line>\d+):\d+:", re.MULTILINE)
 _MESA_ERROR_RE = re.compile(r"^(?P<file>\d+):(?P<line>\d+)\(\d+\):", re.MULTILINE)
 
 
@@ -64,8 +65,8 @@ class SourceMap:
 def format_glsl_error(driver_log: str, source_map: SourceMap | None = None) -> str:
     """Rewrite driver compile-error line numbers to original file:line references.
 
-    Handles NVIDIA ("0(123) :") and Mesa ("0:123(45):") formats; unknown
-    formats pass through untouched.
+    Handles NVIDIA ("0(123) :"), Mesa ("0:123(45):") and Metal
+    ("program_source:123:45:") formats; unknown formats pass through untouched.
     """
     if source_map is None:
         return driver_log
@@ -77,6 +78,7 @@ def format_glsl_error(driver_log: str, source_map: SourceMap | None = None) -> s
 
     rewritten = _NVIDIA_ERROR_RE.sub(_rewrite, driver_log)
     rewritten = _MESA_ERROR_RE.sub(_rewrite, rewritten)
+    rewritten = _METAL_ERROR_RE.sub(_rewrite, rewritten)
     return rewritten
 
 

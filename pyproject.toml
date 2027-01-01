@@ -9,6 +9,7 @@ authors = [{ name = "bloknayrb", email = "bloknayrb@gmail.com" }]
 dependencies = [
     "numpy>=2.1",
     "moderngl>=5.12",
+    "pyobjc-framework-Metal>=11.0; sys_platform == 'darwin'",
     "pydantic>=2.9",
     "openexr>=3.3",
     "opencv-python-headless>=4.10",

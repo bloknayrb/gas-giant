@@ -4,12 +4,17 @@ Headless (CLI, tests) and windowed (GUI attaches to the GLFW-created context)
 modes produce the same GpuContext; everything above this layer is identical in
 both. Kernels target #version 430 — nothing in the project needs more, and 430
 is what Mesa llvmpipe in CI guarantees.
+
+On macOS (whose OpenGL has no compute shaders) ``GpuContext.ctx`` is a
+``gasgiant.gl.metal.MetalContext`` instead: same handles, native Metal
+underneath, the same GLSL files translated at load time.
 """
 
 from __future__ import annotations
 
 import logging
 import re
+import sys
 from importlib import resources
 
 import moderngl
@@ -26,6 +31,19 @@ _INCLUDE_RE = re.compile(r'^\s*#include\s+"(?P<name>[^"]+)"\s*$')
 
 class ShaderError(RuntimeError):
     pass
+
+
+def gpu_backend() -> str:
+    """"metal" on macOS, "opengl" everywhere else."""
+    return "metal" if sys.platform == "darwin" else "opengl"
+
+
+if gpu_backend() == "metal":
+    from gasgiant.gl.metal import MetalContext, MetalError
+
+    _COMPILE_ERRORS: tuple[type[Exception], ...] = (moderngl.Error, MetalError)
+else:
+    _COMPILE_ERRORS = (moderngl.Error,)
 
 
 _FULLSCREEN_VS = """#version 430
@@ -45,7 +63,7 @@ class FullscreenPass:
         source, smap = _load_flattened(package, frag_name, {})
         try:
             self.prog = gpu.ctx.program(vertex_shader=_FULLSCREEN_VS, fragment_shader=source)
-        except moderngl.Error as exc:
+        except _COMPILE_ERRORS as exc:
             raise ShaderError(
                 f"compile failed for {package}/{frag_name}:\n{format_glsl_error(str(exc), smap)}"
             ) from exc
@@ -71,9 +89,12 @@ class GpuContext:
 
     @classmethod
     def headless(cls) -> GpuContext:
-        ctx = moderngl.create_standalone_context(require=GL_REQUIRE)
+        if gpu_backend() == "metal":
+            ctx = MetalContext()
+        else:
+            ctx = moderngl.create_standalone_context(require=GL_REQUIRE)
         log.info(
-            "headless GL context: %s | %s",
+            "headless GPU context: %s | %s",
             ctx.info.get("GL_VENDOR", "?"),
             ctx.info.get("GL_RENDERER", "?"),
         )
@@ -82,7 +103,10 @@ class GpuContext:
     @classmethod
     def attach(cls) -> GpuContext:
         """Attach to the current (window-owned) GL context."""
-        return cls(moderngl.get_context())
+        window = moderngl.get_context()
+        if gpu_backend() == "metal":
+            return cls(MetalContext(window=window))
+        return cls(window)
 
     # -- resources ---------------------------------------------------------
 
@@ -173,7 +197,7 @@ class GpuContext:
         source, smap = _load_flattened(package, name, defines or {})
         try:
             prog = self.ctx.compute_shader(source)
-        except moderngl.Error as exc:
+        except _COMPILE_ERRORS as exc:
             raise ShaderError(
                 f"compile failed for {package}/{name}:\n{format_glsl_error(str(exc), smap)}"
             ) from exc

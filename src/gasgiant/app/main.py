@@ -46,7 +46,7 @@ from gasgiant.engine.invalidation import diff_tiers
 from gasgiant.export.exporter import export_job, export_sequence_job
 from gasgiant.export.manifest import MANIFEST_FILENAME
 from gasgiant.export.video import ffmpeg_available
-from gasgiant.gl import GpuContext
+from gasgiant.gl import GpuContext, gpu_backend
 from gasgiant.jobs import Progress
 from gasgiant.params.model import (
     CastKind,
@@ -236,7 +236,15 @@ def _should_step_this_frame(
 def _gl_failure_message(detail: str) -> str:
     """Actionable message for any GL-init failure (context attach, version
     check, first compute-shader compile). Names the hard requirement (the sim
-    runs in GLSL 4.3 compute shaders) and the two realistic ways out."""
+    runs in GLSL 4.3 compute shaders, or Metal on macOS) and the realistic
+    ways out."""
+    if gpu_backend() == "metal":
+        return (
+            "Gas Giant Studio could not initialize Metal.\n"
+            f"  cause: {detail}\n"
+            "The simulation needs an Apple silicon Mac running macOS 15 or later,\n"
+            "and a logged-in desktop session to open its window in."
+        )
     return (
         "Gas Giant Studio could not initialize OpenGL 4.3.\n"
         f"  cause: {detail}\n"
@@ -2843,6 +2851,11 @@ def main() -> int:
     gl_options.major_version = 4
     gl_options.minor_version = 3
     gl_options.use_core_profile = True
+    if gpu_backend() == "metal":
+        # The window context only composites imgui here (the sim and all
+        # rendering run on Metal), and 4.1 is the most macOS offers.
+        gl_options.minor_version = 1
+        gl_options.use_forward_compat = True
     params.renderer_backend_options.open_gl_options = gl_options
     params.callbacks.post_init = app.init_gl
     params.callbacks.pre_new_frame = app.pre_frame

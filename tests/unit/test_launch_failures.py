@@ -96,6 +96,20 @@ def test_entry_point_routes_through_launcher():
 main_mod = pytest.importorskip("gasgiant.app.main")
 
 
+@pytest.fixture(autouse=True)
+def _opengl_backend(monkeypatch):
+    """The failure text is per backend; pin one so these run alike everywhere."""
+    monkeypatch.setattr(main_mod, "gpu_backend", lambda: "opengl")
+
+
+def test_metal_failure_message_is_actionable(monkeypatch):
+    monkeypatch.setattr(main_mod, "gpu_backend", lambda: "metal")
+    msg = main_mod._gl_failure_message("no Metal device available")
+    assert "Metal" in msg and "macOS 15" in msg
+    assert "no Metal device available" in msg
+    assert "LIBGL" not in msg
+
+
 def test_gl_failure_message_is_actionable():
     msg = main_mod._gl_failure_message("context creation failed")
     assert "OpenGL 4.3" in msg
