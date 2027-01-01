@@ -276,6 +276,28 @@ def test_no_on_screen_text_hardcodes_ctrl(module):
     assert not bad, f"use MOD_KEY instead of a literal Ctrl: {bad}"
 
 
+@pytest.mark.parametrize("exporting", [False, True])
+def test_ctrl_shift_z_shortcut_calls_redo_not_undo(imgui_ctx, exporting):
+    app = _make_app()
+    if exporting:
+        app._export = main.ExportJob(object(), object())
+    calls: list[str] = []
+    app._undo = lambda: calls.append("undo")  # type: ignore[method-assign]
+    app._redo = lambda: calls.append("redo")  # type: ignore[method-assign]
+
+    _frame()
+    io = imgui.get_io()
+    io.add_key_event(imgui.Key.mod_shift, True)
+    io.add_key_event(imgui.Key.left_shift, True)
+    _press_ctrl_key(io, imgui.Key.z, True)
+    _frame(after_new_frame=app._handle_shortcuts)
+    _press_ctrl_key(io, imgui.Key.z, False)
+    io.add_key_event(imgui.Key.left_shift, False)
+    io.add_key_event(imgui.Key.mod_shift, False)
+
+    assert calls == ([] if exporting else ["redo"])
+
+
 def test_ctrl_y_shortcut_calls_redo(imgui_ctx):
     app = _make_app()
     calls: list[bool] = []

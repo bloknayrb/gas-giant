@@ -1348,7 +1348,11 @@ class StudioApp:
         if not ctrl and imgui.is_key_pressed(imgui.Key.r) and not exporting:
             self._do_randomize()
         if ctrl and imgui.is_key_pressed(imgui.Key.z) and not exporting:
-            self._undo()
+            # Shift+Z is the other common redo chord (the standard one on macOS).
+            if io.key_shift:
+                self._redo()
+            else:
+                self._undo()
         if ctrl and imgui.is_key_pressed(imgui.Key.y) and not exporting:
             self._redo()
         if ctrl and imgui.is_key_pressed(imgui.Key.s) and not exporting:
@@ -2823,7 +2827,7 @@ class StudioApp:
             imgui.bullet_text("R         Randomize")
             imgui.bullet_text("F1        toggle this Help window")
             imgui.bullet_text(f"{MOD_KEY}+Z    Undo")
-            imgui.bullet_text(f"{MOD_KEY}+Y    Redo")
+            imgui.bullet_text(f"{MOD_KEY}+Y    Redo (also {MOD_KEY}+Shift+Z)")
             imgui.bullet_text(
                 f"{MOD_KEY}+S    Save preset (overwrites the active user preset "
                 "after a confirm; otherwise opens Save As...)"
